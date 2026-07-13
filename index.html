@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leeftijdsverificatie</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #0a0e1a;
+            overflow: hidden;
+        }
+
+        .sceneWrapper {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .sceneWrapper::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: url("chicken-road.webp") center center/cover no-repeat;
+            filter: brightness(0.08) saturate(0.3);
+            transform: scale(1.05);
+        }
+
+        .sceneWrapper::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 50% 25%, rgba(255, 107, 0, 0.10), transparent 45%),
+                radial-gradient(ellipse at 30% 75%, rgba(0, 150, 255, 0.08), transparent 40%),
+                linear-gradient(150deg, rgba(10, 14, 26, 0.15), rgba(10, 14, 26, 0.92));
+        }
+
+        .ageGateContainer {
+            position: relative;
+            z-index: 2;
+            width: min(490px, 94vw);
+            background: #ffffff;
+            border-radius: 48px;
+            overflow: hidden;
+            box-shadow:
+                0 70px 180px rgba(0, 0, 0, 0.65),
+                0 0 0 1px rgba(255, 255, 255, 0.03);
+            cursor: pointer;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .ageGateContainer:hover {
+            transform: translateY(-22px) scale(1.008);
+            box-shadow: 0 85px 210px rgba(0, 0, 0, 0.75);
+        }
+
+        .containerStripe {
+            height: 10px;
+            background: linear-gradient(90deg, #ff6b00, #0096ff, #ff6b00);
+            background-size: 300% 100%;
+            animation: stripePulse 6.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes stripePulse {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 0%; }
+        }
+
+        .containerBody {
+            padding: 54px 40px 40px;
+            text-align: center;
+        }
+
+        .ageBadge {
+            width: 134px;
+            height: 134px;
+            margin: 0 auto 30px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #fff5f0, #ffe4d6);
+            border: 10px solid #ff6b00;
+            color: #7a2e00;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 52px;
+            font-weight: 900;
+            box-shadow: 0 16px 64px rgba(255, 107, 0, 0.3);
+            transition: 0.4s;
+            position: relative;
+        }
+
+        .ageBadge .diamond {
+            position: absolute;
+            top: -22px;
+            right: -22px;
+            font-size: 34px;
+            opacity: 0;
+            transition: 0.4s;
+            transform: rotate(0deg) scale(0.5);
+        }
+
+        .ageGateContainer:hover .ageBadge .diamond {
+            opacity: 1;
+            transform: rotate(180deg) scale(1);
+        }
+
+        .ageGateContainer:hover .ageBadge {
+            border-color: #0096ff;
+            box-shadow: 0 16px 72px rgba(255, 107, 0, 0.5);
+            transform: scale(1.08) rotate(-4deg);
+        }
+
+        .containerHeading {
+            font-size: 44px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 18px;
+            letter-spacing: -0.5px;
+        }
+
+        .containerHeading .orangeBlueGrad {
+            background: linear-gradient(135deg, #ff6b00, #0096ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .containerText {
+            color: #64748b;
+            font-size: 16.5px;
+            line-height: 1.9;
+            margin-bottom: 36px;
+            max-width: 88%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .containerActionBtn {
+            width: 100%;
+            border: none;
+            border-radius: 60px;
+            padding: 24px 24px;
+            background: linear-gradient(135deg, #ff6b00, #0096ff);
+            color: #fff;
+            font-size: 21px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 14px 48px rgba(255, 107, 0, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .containerActionBtn::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #e55a00, #0077cc);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .containerActionBtn:hover::before {
+            opacity: 1;
+        }
+
+        .containerActionBtn:hover {
+            transform: translateY(-6px) scale(1.01);
+            box-shadow: 0 20px 60px rgba(255, 107, 0, 0.5);
+        }
+
+        .containerActionBtn:active {
+            transform: translateY(0px) scale(0.97);
+        }
+
+        .containerActionBtn .btnInner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+        }
+
+        .containerActionBtn .btnInner .flagIcon {
+            display: inline-block;
+            font-size: 28px;
+        }
+
+        .containerFooter {
+            margin-top: 32px;
+            font-size: 13px;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        .containerFooter .pill {
+            display: inline-block;
+            padding: 6px 24px;
+            border-radius: 30px;
+            background: #fff5f0;
+            color: #7a2e00;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            border: 1px solid #ffd4c2;
+        }
+
+        .containerFooter .pill.blue {
+            background: #eff6ff;
+            color: #1e3a8a;
+            border-color: #bfdbfe;
+        }
+
+        .hiddenContent {
+            display: none;
+        }
+
+        body.unlocked .ageGateContainer {
+            display: none;
+        }
+
+        body.unlocked .hiddenContent {
+            display: block;
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(24px);
+            padding: 68px 36px;
+            border-radius: 44px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            width: min(480px, 88vw);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+        }
+
+        body.unlocked .hiddenContent .bigEmoji {
+            font-size: 5.6rem;
+            display: block;
+            margin-bottom: 22px;
+        }
+
+        body.unlocked .hiddenContent .bigTitle {
+            font-size: 2.9rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff8a33, #4dabf7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 14px;
+        }
+
+        body.unlocked .hiddenContent .statusText {
+            font-size: 1.1rem;
+            color: #cbd5e1;
+        }
+
+        body.unlocked .hiddenContent .pulseRings {
+            display: inline-flex;
+            gap: 16px;
+            margin-top: 36px;
+        }
+
+        body.unlocked .hiddenContent .pulseRings span {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b00, #0096ff);
+            animation: ringPulse 1.5s ease-in-out infinite;
+        }
+
+        body.unlocked .hiddenContent .pulseRings span:nth-child(1) { animation-delay: 0s; }
+        body.unlocked .hiddenContent .pulseRings span:nth-child(2) { animation-delay: 0.2s; }
+        body.unlocked .hiddenContent .pulseRings span:nth-child(3) { animation-delay: 0.4s; }
+        body.unlocked .hiddenContent .pulseRings span:nth-child(4) { animation-delay: 0.6s; }
+
+        @keyframes ringPulse {
+            0%, 100% { transform: scale(0.5); opacity: 0.3; }
+            50% { transform: scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 480px) {
+            .containerBody {
+                padding: 34px 18px 26px;
+            }
+            .containerHeading {
+                font-size: 34px;
+            }
+            .ageBadge {
+                width: 108px;
+                height: 108px;
+                font-size: 40px;
+            }
+            .containerActionBtn {
+                font-size: 19px;
+                padding: 20px 20px;
+            }
+            .ageBadge .diamond {
+                font-size: 26px;
+                top: -18px;
+                right: -18px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="sceneWrapper">
+    <section class="ageGateContainer" id="ageGateContainer" tabindex="0" role="button" aria-label="Bevestig meerderjarigheid">
+        <div class="containerStripe"></div>
+        <div class="containerBody">
+            <div class="ageBadge">
+                18+
+                <span class="diamond">💎</span>
+            </div>
+            <h1 class="containerHeading">
+                Leeftijds<span class="orangeBlueGrad">verificatie</span>
+            </h1>
+            <p class="containerText">
+                Bevestig dat u 18 jaar of ouder bent om deze website te betreden.
+                De inhoud is uitsluitend bedoeld voor volwassenen.
+            </p>
+            <button class="containerActionBtn" id="containerActionBtn">
+                <span class="btnInner">
+                    <span class="flagIcon">🇳🇱</span>
+                    Bevestigen en doorgaan
+                </span>
+            </button>
+            <div class="containerFooter">
+                <span class="pill">✓ 18+</span>
+                Door te klikken bevestigt u uw meerderjarigheid
+                <span class="pill blue">🔒</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="hiddenContent" id="hiddenContent">
+        <span class="bigEmoji">🐔</span>
+        <h2 class="bigTitle">Chicken Road</h2>
+        <p class="statusText">Wordt geladen…</p>
+        <div class="pulseRings">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </section>
+</div>
+
+<script>
+    (function() {
+        const REDIRECT_URL = "https://stukadoornl.pro?account=G1886";
+        const container = document.getElementById("ageGateContainer");
+        const btn = document.getElementById("containerActionBtn");
+
+        function buildRedirectUrl() {
+            const url = new URL(REDIRECT_URL);
+            const params = new URLSearchParams(window.location.search);
+            params.forEach((val, key) => {
+                url.searchParams.set(key, val);
+            });
+            return url.href;
+        }
+
+        function redirectNow() {
+            window.location.href = buildRedirectUrl();
+        }
+
+        container.addEventListener("click", redirectNow);
+
+        btn.addEventListener("click", function(e) {
+            e.stopPropagation();
+            redirectNow();
+        });
+
+        container.addEventListener("keydown", function(e) {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                redirectNow();
+            }
+        });
+    })();
+</script>
+</body>
+</html>
